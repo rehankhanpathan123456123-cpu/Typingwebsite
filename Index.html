@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Typing Test Pro</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #222;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+#timer {
+  font-size: 22px;
+  font-weight: bold;
+  color: #e53935;
+}
+
+#textContainer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px 10%;
+  font-size: 28px;
+  line-height: 1.8;
+}
+
+.word {
+  padding: 4px;
+}
+
+.correct { color: green; }
+.wrong { color: red; }
+.current { background: #e3f2fd; }
+
+#inputSection {
+  padding: 15px;
+  border-top: 1px solid #ddd;
+  background: #fff;
+  text-align: center;
+}
+
+#inputBox {
+  width: 80%;
+  padding: 15px;
+  font-size: 22px;
+  border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    Time:
+    <select id="timeSelect">
+      <option value="60">1 Min</option>
+      <option value="300">5 Min</option>
+      <option value="600">10 Min</option>
+      <option value="900">15 Min</option>
+      <option value="1800">30 Min</option>
+    </select>
+    <button onclick="startTest()">Start</button>
+  </div>
+  <div id="timer">1:00</div>
+</header>
+
+<div id="textContainer"></div>
+
+<div id="inputSection">
+  <input type="text" id="inputBox" placeholder="Start typing here..." autofocus>
+</div>
+
+<script>
+
+const sentenceBank = [
+"The morning air feels fresh and calm in the city park.",
+"Typing daily improves your focus and writing speed.",
+"Small effort every day creates big results over time.",
+"A positive mindset makes work easier and enjoyable.",
+"Technology connects people across the world quickly.",
+"Reading simple books builds strong language skills.",
+"Good habits shape a better and brighter future.",
+"Clear goals help you move in the right direction.",
+"Practice with patience brings steady improvement.",
+"Confidence grows when you try new challenges."
+];
+
+let words = [];
+let currentIndex = 0;
+let timeLeft = 60;
+let timerInterval;
+
+function formatTime(seconds) {
+  let minutes = Math.floor(seconds / 60);
+  let secs = seconds % 60;
+  return minutes + ":" + (secs < 10 ? "0" + secs : secs);
+}
+
+function generateParagraph() {
+  let paragraph = "";
+  while (paragraph.split(" ").length < 2000) {
+    let randomSentence = sentenceBank[Math.floor(Math.random() * sentenceBank.length)];
+    paragraph += randomSentence + " ";
+  }
+  words = paragraph.trim().split(" ");
+  displayWords();
+}
+
+function displayWords() {
+  const container = document.getElementById("textContainer");
+  container.innerHTML = "";
+  words.forEach((word, index) => {
+    const span = document.createElement("span");
+    span.innerText = word;
+    span.classList.add("word");
+    if (index === 0) span.classList.add("current");
+    container.appendChild(span);
+    container.append(" ");
+  });
+}
+
+function startTest() {
+  currentIndex = 0;
+  timeLeft = parseInt(document.getElementById("timeSelect").value);
+  document.getElementById("timer").innerText = formatTime(timeLeft);
+  document.getElementById("inputBox").value = "";
+  clearInterval(timerInterval);
+  generateParagraph();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById("timer").innerText = formatTime(timeLeft);
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      alert("Time Over!");
+    }
+  }, 1000);
+}
+
+document.getElementById("inputBox").addEventListener("keydown", function(e) {
+  if (e.key === " ") {
+    e.preventDefault();
+
+    const typedWord = this.value.trim();
+    const wordSpans = document.querySelectorAll(".word");
+
+    if (currentIndex < words.length) {
+      if (typedWord === words[currentIndex]) {
+        wordSpans[currentIndex].classList.add("correct");
+      } else {
+        wordSpans[currentIndex].classList.add("wrong");
+      }
+
+      wordSpans[currentIndex].classList.remove("current");
+      currentIndex++;
+
+      if (currentIndex < words.length) {
+        wordSpans[currentIndex].classList.add("current");
+        wordSpans[currentIndex].scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    this.value = "";
+  }
+});
+
+generateParagraph();
+
+</script>
+
+</body>
+    </html>
